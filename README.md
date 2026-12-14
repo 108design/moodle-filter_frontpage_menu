@@ -46,6 +46,19 @@ To place a menu in a side column or another block region, use the [Menu Builder 
 
 [Report an issue](https://github.com/108design/moodle-filter_frontpage_menu/issues) with your Moodle version, plugin version, the type of content where you used the shortcode and steps to reproduce the problem.
 
+The optional `style` parameter selects a library style for this placement. Use
+`mobilestyle` for its mobile appearance, for example:
+
+```
+[[frontpage-menu:<stable-definition-key> style=classic mobilestyle=mobile]]
+```
+
+Copy a mobile standard in the provider's style library to create a named mobile
+appearance. The card's code icon copies the appropriate shortcode parameter.
+Tiny's menu insertion dialog offers separate desktop and mobile choices. An empty
+mobile choice inherits the source menu's selection, then the mobile standard.
+Vertical menus retain their normal layout.
+
 ## License
 
 This release is available free of charge under the 108design Software License.

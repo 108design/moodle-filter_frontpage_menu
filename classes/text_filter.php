@@ -30,10 +30,22 @@ class text_filter extends \moodle_text_filter {
             return $text;
         }
         return preg_replace_callback(
-            '/\[\[frontpage-menu:([a-zA-Z0-9][a-zA-Z0-9_-]{7,99})\]\]/',
-            static fn(array $match): string => $renderer::render($match[1], [
-                'style' => 'minimal', 'padding' => 'compact', 'label' => get_string('navigation'),
-            ]),
+            '/\[\[frontpage-menu:([a-zA-Z0-9][a-zA-Z0-9_-]{7,99})(?: style=([a-z][a-z0-9_-]{0,63}))?(?: mobilestyle=([a-z][a-z0-9_-]{0,63}))?\]\]/',
+            static function(array $match) use ($renderer): string {
+                $selection = [];
+                if (!empty($match[2]) && is_callable([$renderer, 'style_selection'])) {
+                    try { $selection = $renderer::style_selection($match[2]); }
+                    catch (\invalid_parameter_exception) { /* A retired appearance falls back to the source style. */ }
+                }
+                if (!empty($match[3]) && is_callable([$renderer, 'style_selection'])) {
+                    try { $selection = $renderer::style_selection($selection['profile'] ?? '', $selection, $match[3]); }
+                    catch (\invalid_parameter_exception) { /* A retired mobile profile inherits the source. */ }
+                }
+                return $renderer::render($match[1], [
+                    'style' => 'minimal', 'padding' => 'compact', 'label' => get_string('navigation'),
+                    'menuDesign' => $selection,
+                ]);
+            },
             $text
         ) ?? $text;
     }
